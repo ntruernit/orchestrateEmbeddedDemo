@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      height: 100vh;
+      background: linear-gradient(135deg, #0f1b2d 0%, #0f3460 50%, #1a1a2e 100%);
+      overflow: hidden;
+    }
+
+    /* Animated floating orbs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      animation: float 12s ease-in-out infinite;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      background: #0062ff;
+      top: -100px; left: -100px;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: #a56eff;
+      bottom: -80px; right: -80px;
+      animation-delay: -6s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      50%       { transform: translate(40px, 30px); }
+    }
+
+    /* Grid dot pattern */
+    .bg-grid {
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    /* Center content */
+    .hero {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px;
+      pointer-events: none;
+      user-select: none;
+    }
+    .hero-logo {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .hero-logo svg { width: 40px; height: 40px; }
+    .hero h1 {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 2rem; font-weight: 600;
+      color: #ffffff; letter-spacing: -0.5px;
+    }
+    .hero p {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.95rem; color: rgba(255,255,255,0.45);
+    }
+
+    #root { position: fixed; inset: 0; z-index: 10; pointer-events: none; background: transparent !important; }
+    #root > * { pointer-events: auto; }
+
+    /* Strip any white background the widget injects */
+    #root, #root * {
+      --cds-background: transparent !important;
+    }
+    html, body {
+      background: transparent;
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="hero">
+    <div class="hero-logo">
+      <!-- watsonx spark icon -->
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="16" fill="#0062ff" opacity="0.2"/>
+        <path d="M16 6 L18.5 13.5 L26 16 L18.5 18.5 L16 26 L13.5 18.5 L6 16 L13.5 13.5 Z" fill="#78a9ff"/>
+      </svg>
+      <h1>watsonx Orchestrate</h1>
+    </div>
+    <p>Your AI assistant is ready. Open the chat to get started.</p>
+  </div>
+  <div id="root"></div>
+
+  <!-- Paste your embed snippet from the watsonx Orchestrate console here -->
+  <script>
+  window.wxOConfiguration = {
+    orchestrationID: "YOUR_ORCHESTRATION_ID",
+    hostURL: "https://YOUR_REGION.watson-orchestrate.cloud.ibm.com",
+    rootElementID: "root",
+    deploymentPlatform: "ibmcloud",
+    crn: "YOUR_CRN",
+    chatOptions: {
+        agentId: "YOUR_AGENT_ID",
+    },
+    showLauncher: true
+  };
+  const _root = document.getElementById('root');
+  const observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(m) {
+      if (m.type === 'attributes' && m.attributeName === 'style') {
+        const el = m.target;
+        if (el.style.background || el.style.backgroundColor) {
+          el.style.background = 'transparent';
+          el.style.backgroundColor = 'transparent';
+        }
+      }
+    });
+  });
+  observer.observe(document.body, { attributes: true, attributeFilter: ['style'] });
+  observer.observe(_root, { attributes: true, subtree: true, attributeFilter: ['style'] });
+
+  setTimeout(function () {
+    const script = document.createElement('script');
+    script.src = `${window.wxOConfiguration.hostURL}/wxochat/wxoLoader.js?embed=true`;
+    script.addEventListener('load', function () {
+        wxoLoader.init();
+    });
+    document.head.appendChild(script);
+  }, 0);
+  </script>
+</body>
+</html>
